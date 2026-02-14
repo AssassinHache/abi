@@ -189,13 +189,16 @@
   function draw(time) {
     clearBackground();
 
+    const alphaMul = state.mode === "text" ? 0.55 : 1.0;
+    const haloMul = state.mode === "text" ? 0.55 : 1.0;
+
     ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < field.count; i++) {
       const d = field.depth[i];
       const px = field.x[i];
       const py = field.y[i];
       const twinkle = 0.78 + 0.22 * Math.sin(time * (0.9 + field.tw[i]) + field.phase[i]);
-      const a = clamp(field.baseA[i] * twinkle, 0, 1);
+      const a = clamp(field.baseA[i] * twinkle * alphaMul, 0, 1);
 
       const rC = field.cr[i] | 0;
       const gC = field.cg[i] | 0;
@@ -212,7 +215,7 @@
         ctx.arc(px, py, r, 0, Math.PI * 2);
         ctx.fill();
         if (d > 0.85) {
-          ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${a * 0.12})`;
+          ctx.fillStyle = `rgba(${rC}, ${gC}, ${bC}, ${a * 0.12 * haloMul})`;
           ctx.beginPath();
           ctx.arc(px, py, r * 3.1, 0, Math.PI * 2);
           ctx.fill();
@@ -351,8 +354,6 @@
       const jitter = (Math.random() - 0.5) * step * 0.25;
       field.tx[i] = p[0] + jitter;
       field.ty[i] = p[1] + jitter;
-      // En modo texto: un poco más visibles
-      field.baseA[i] = clamp(field.baseA[i] * 1.03, 0.12, 1);
     }
   }
 
@@ -437,8 +438,8 @@
       active: true,
       steps,
       index: 0,
-      stepMs: 4000,
-      nextAt: performance.now() + 4000,
+      stepMs: 5000,
+      nextAt: performance.now() + 5000,
     };
 
     applySequenceStep(steps[0]);
